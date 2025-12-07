@@ -1,11 +1,10 @@
-import locale
-
 class GeographicDataTable:
     """
     Represents a table of data rows. Stores its header and values separately.
     Assumes first row is always the header.
     Allows addition of multiple mappings for the data and extraction of mapped data through get_mapped_data() method
     """
+
     def __init__(self, data: list):
         self.data: list = data[1:]
         self.header: list = data[0]
@@ -65,7 +64,6 @@ class GeographicDataTable:
             mapped_data.append(row_dict)
 
         return mapped_data
-
 
     def _process_single_row(self, row: list, start_col: int, end_col: int) -> list:
         """
@@ -131,3 +129,4 @@ class GeographicDataTable:
         if column_index < 0:
             raise ValueError(f"Column \'{column_name}\' doesnt exist.")
         return self.data[row_index][column_index]
+

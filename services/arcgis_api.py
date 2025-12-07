@@ -1,5 +1,3 @@
-import os
-
 from arcgis.gis import GIS
 from arcgis.features import Feature
 
@@ -39,7 +37,6 @@ def push_features_to_layer(layer_item, mapped_data: list[dict], layer_index=0, s
         if "long" not in record and "lat" not in record:
             continue
         record_keys = keys if single_mapping else record.keys()
-        print("Record sending to feature: " + str(record))
         feature = Feature(
             geometry={
                 "x": record["long"],
@@ -51,12 +48,14 @@ def push_features_to_layer(layer_item, mapped_data: list[dict], layer_index=0, s
         new_features.append(feature)
     if new_features:
         res = layer.edit_features(adds=new_features)
-        print(res)
+        # proper logger should be used here, leaving print() for simplicity
+        print("Edit layer result: " + res)
 
 
 def clear_layer(layer_item, layer_index=0):
     """
     Deletes all features from the specified sub-layer of the ArcGIS item.
+    :param layer_item: layer item obtained from get_layer_item
     :param layer_index: Index of the sub-layer to clear (default 0)
     """
     layer_to_clear = layer_item.layers[layer_index]
@@ -65,6 +64,5 @@ def clear_layer(layer_item, layer_index=0):
 
     if object_ids:
         result = layer_to_clear.edit_features(deletes=",".join(map(str, object_ids)))
+        # proper logger should be used here, leaving print() for simplicity
         print("Clear layer result:", result)
-    else:
-        print("Layer is already empty.")

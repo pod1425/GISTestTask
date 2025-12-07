@@ -18,7 +18,7 @@ def _get_service():
     creds = None
 
     try:
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+        creds = Credentials.from_authorized_user_file("../local/token.json", SCOPES)
     except Exception:
         print("Couldnt obtain token.json")
 
@@ -27,11 +27,11 @@ def _get_service():
             creds.refresh(Request())
         else:
             flow = InstalledAppFlow.from_client_secrets_file(
-                "client_secret.json", SCOPES
+                "../local/client_secret.json", SCOPES
             )
             creds = flow.run_local_server(port=0)
 
-        with open("token.json", "w") as token:
+        with open("../local/token.json", "w") as token:
             token.write(creds.to_json())
 
     return build("sheets", "v4", credentials=creds)
