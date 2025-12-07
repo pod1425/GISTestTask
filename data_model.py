@@ -1,3 +1,5 @@
+import locale
+
 class GeographicDataTable:
     """
     Represents a table of data rows. Stores its header and values separately.
@@ -13,31 +15,57 @@ class GeographicDataTable:
         """
         Adds data mapping for future usage in get_mapped_data().
         Multiple mappings can be added and used by their keys.
-        This does not affect self.header.
+        Mapping elements may be tuples, each one storing the key string and type
+        If mapping has types attached, during get_mapped_data() execution the elements will be typecasted accordingly
+
+        This method does not affect self.header.
 
         :param key: The key by which added mapping will be referred to in future
         :param mapping: The mapping that will be added
         """
         if len(mapping) != len(self.header):
-            raise ValueError(f"Mapping and header size doesnt match ({len(mapping)} and {len(self.header)})")
-        self.mapping[key] = mapping
+            raise ValueError(f"Mapping and header size doesn't match ({len(mapping)} and {len(self.header)})")
+
+        normalized_mapping = [
+            (m, str) if isinstance(m, str) else m
+            for m in mapping
+        ]
+
+        self.mapping[key] = normalized_mapping
 
     def get_mapped_data(self, mapping_key) -> list[dict]:
         """
-        Maps raw table data to one of saved mappings referred to by mapping_key
-        The mapping should be added explicitly with add_data_mapping() before usage
+        Maps raw table data to one of saved mappings referred to by mapping_key.
+        Applies type conversion if types are stored in the mapping
 
         :param mapping_key: Key for the mapping that is used
         :return: List of dictionaries, where each dict is a single row mapped to choosen mapping
         """
         if mapping_key not in self.mapping:
             raise ValueError(f"No key {mapping_key} in added mappings found")
+
         current_mapping = self.mapping[mapping_key]
         mapped_data: list[dict] = []
+
         for data_point in self.data:
-            mapped_data.append(dict(zip(current_mapping, data_point)))
+            row_dict = {}
+            for (field_name, field_type), value in zip(current_mapping, data_point):
+                try:
+                    if field_type is float and isinstance(value, str):
+                        value = value.replace(',', '.')
+
+                    row_dict[field_name] = field_type(value)
+                except (ValueError, TypeError):
+                    if field_type in (int, float):
+                        row_dict[field_name] = 0
+                    elif field_type is str:
+                        row_dict[field_name] = ""
+                    else:
+                        row_dict[field_name] = None
+            mapped_data.append(row_dict)
 
         return mapped_data
+
 
     def _process_single_row(self, row: list, start_col: int, end_col: int) -> list:
         """
